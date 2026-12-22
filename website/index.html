@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yaveins website draft</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Instrument+Serif:ital@0;1&family=Hanken+Grotesk:wght@400;500;700&family=Roboto+Flex:opsz,wdth,wght,XTRA@8..144,25..151,100..1000,323..603&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fafaf7;--ink:#0e0e0e;--soft:#5c5c57;--line:#e2e1da;--card:#f0efe9;--g:#0a8f43}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:90px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Hanken Grotesk",Arial,sans-serif;margin:0;line-height:1;font-weight:400;letter-spacing:-.03em;color:inherit}
+:root{--hd:#1d1d1d}
+h2{font-size:clamp(34px,5.2vw,75px)}
+h3{font-size:clamp(21px,2vw,26px);font-weight:400;letter-spacing:-.02em;line-height:1.15}
+em{font:inherit;letter-spacing:inherit}
+p{margin:0 0 1em;max-width:62ch}
+a{color:inherit}
+img,svg{max-width:100%}
+.band{padding-block:clamp(56px,8vw,128px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1280px;margin:0 auto}
+.kicker{font-size:15px;font-weight:700;color:var(--soft);margin-bottom:14px}
+.draft{background:var(--ink);color:#d9d9d2;text-align:center;font-size:13px;padding:8px 16px}
+/* Top bar, modelled on Wolff Olins: clear and full-width at the top; once you scroll it becomes a frosted-glass pill that narrows to the centre and stays there. */
+nav{position:sticky;top:0;z-index:20;padding:14px max(5vw,16px) 0;pointer-events:none}
+nav .wrap{position:relative;display:flex;align-items:center;gap:22px;min-height:60px;padding:0;border-radius:30px;pointer-events:auto;transition:max-width .65s cubic-bezier(.23,1,.32,1),padding .65s cubic-bezier(.23,1,.32,1)}
+nav .wrap::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:rgba(240,239,233,.72);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),0 8px 30px -18px rgba(14,14,14,.35);opacity:0;transition:opacity .3s ease-out}
+nav.is-glass .wrap{max-width:min(980px,max(640px,72%));padding:0 8px 0 24px}
+nav.is-glass .wrap::before{opacity:1}
+@media(max-width:600px){nav.is-glass .wrap{padding:0 6px 0 18px}nav .btn{margin-left:auto}}
+@media(prefers-reduced-motion:reduce){nav .wrap,nav .wrap::before{transition:none}}
+.logo{display:inline-flex;align-items:center;min-height:44px;font:800 24px Archivo,sans-serif;letter-spacing:-.03em;text-decoration:none}
+nav ul{display:flex;gap:26px;list-style:none;margin:0 0 0 auto;padding:0}
+nav ul a{text-decoration:none;font-weight:500;font-size:15px}
+nav ul a:hover{text-decoration:underline;text-underline-offset:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 24px;border-radius:999px;background:var(--ink);color:#fff;font-weight:700;text-decoration:none;border:0;font-size:16px;cursor:pointer;transition:transform .25s}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.light{background:#fff;color:var(--ink)}
+a:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--g);outline-offset:3px}
+
+.hero{padding-top:clamp(36px,5vw,72px)}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(28px,4vw,64px);align-items:center}
+.hero h1{font-size:clamp(40px,5.2vw,75px);line-height:1}
+
+.lead{font-size:clamp(22px,2.7vw,39px);line-height:1.1;letter-spacing:-.025em;color:var(--hd);margin-top:28px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.board{position:relative;aspect-ratio:540/600;border-radius:28px;overflow:hidden;isolation:isolate;background:#a9d98b}
+/* Moving colour field: lime, periwinkle and mint blobs drifting under a heavy blur, so the whole panel shifts between green and blue. */
+.glow{position:absolute;inset:-12%;z-index:-1;filter:blur(48px) saturate(1.1);animation:base 18s ease-in-out infinite alternate}
+.glow span{position:absolute;border-radius:50%;will-change:transform}
+.g1{width:70%;height:70%;left:-6%;top:-4%;background:#8ee86a;animation:d1 16s ease-in-out infinite alternate}
+.g2{width:66%;height:72%;right:-8%;top:8%;background:#b3c2fb;animation:d2 19s ease-in-out infinite alternate}
+.g3{width:60%;height:58%;left:14%;bottom:-10%;background:#a4ead2;animation:d3 14s ease-in-out infinite alternate}
+.g4{width:34%;height:34%;right:16%;bottom:6%;background:#bffe00;opacity:.75;animation:d4 12s ease-in-out infinite alternate}
+@keyframes base{0%{background:#9fe27f}50%{background:#b9c6f6}100%{background:#a6e6c4}}
+@keyframes d1{to{transform:translate(38%,30%) scale(1.25)}}
+@keyframes d2{to{transform:translate(-34%,26%) scale(.85)}}
+@keyframes d3{to{transform:translate(22%,-40%) scale(1.2)}}
+@keyframes d4{to{transform:translate(-90%,-70%) scale(1.4)}}
+.board-kick{position:absolute;top:6%;left:0;right:0;text-align:center;margin:0 auto;font-size:clamp(14px,1.2vw,17px);letter-spacing:-.01em;color:#1d1d1d}
+.board-foot{position:absolute;left:6%;right:6%;bottom:5%;display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:#1d1d1d}
+.slides{position:absolute;inset:0}
+.slide{position:absolute;inset:0;opacity:0;transform:translateY(5%) scale(.95);transition:opacity .7s ease,transform .9s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.slide.is-on{opacity:1;transform:none;transition-delay:.3s}
+.slide.is-out{opacity:0;transform:translateY(-4%) scale(.97);transition:opacity .3s ease,transform .45s ease}
+.bcard{position:absolute;left:50%;top:15%;width:58%;aspect-ratio:4/4.6;margin-left:-29%;border-radius:20px;padding:7% 7% 6%;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);box-shadow:0 30px 60px -24px #1d1d1d55;transform:rotate(-3deg)}
+.bc-top{display:flex;align-items:center;justify-content:space-between}
+.bc-mark{width:clamp(30px,3vw,42px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:var(--ac);color:var(--bg);font:700 clamp(15px,1.4vw,20px)/1 "Hanken Grotesk",sans-serif}
+.bc-ind{font-size:clamp(11px,.9vw,13px);font-weight:700;opacity:.65}
+.bc-name{margin-top:auto;font-size:clamp(28px,3.1vw,46px);line-height:.95;letter-spacing:-.03em}
+.bc-tag{margin:10px 0 14px;font-size:clamp(12px,1vw,15px);line-height:1.3;opacity:.8}
+.bc-sw{display:flex;gap:6px}.bc-sw i{width:22%;height:clamp(12px,1.2vw,18px);border-radius:99px;background:var(--ink)}
+.bc-sw i:nth-child(2){background:var(--ac)}.bc-sw i:nth-child(3){background:var(--bg);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.b-cafe{--bg:#f6eedf;--ink:#5a2a12;--ac:#e39a2f}.b-cafe .bc-name{font:italic 400 clamp(34px,3.7vw,56px)/.95 "Instrument Serif",serif;letter-spacing:-.01em}
+.b-salon{--bg:#211a26;--ink:#f6d8e3;--ac:#ff86ad}.b-salon .bc-name{font-family:Archivo,sans-serif;font-weight:800;font-stretch:125%;font-size:clamp(24px,2.6vw,38px)}
+.b-clinic{--bg:#ffffff;--ink:#0b3d5c;--ac:#2fb8cc}.b-clinic .bc-name{font-family:"Hanken Grotesk",sans-serif;font-weight:500}.b-clinic .bc-mark{border-radius:28%}
+.b-homes{--bg:#e8eee1;--ink:#21372a;--ac:#c4693a}.b-homes .bc-name{font-family:Archivo,sans-serif;font-weight:600;font-stretch:62%;font-size:clamp(32px,3.5vw,52px)}.b-homes .bc-mark{border-radius:50% 50% 10% 10%}
+.chat{position:absolute;right:6%;bottom:12%;width:56%;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.chat p{margin:0;padding:10px 14px;border-radius:16px;font-size:clamp(12px,1.05vw,15px);line-height:1.3;max-width:100%;box-shadow:0 10px 24px -14px #1d1d1d66}
+.chat .q{background:#fff;color:#1d1d1d;border-bottom-right-radius:5px;transform:translateY(8px);opacity:0;transition:opacity .4s .5s,transform .5s .5s}
+.chat .r{background:#1d1d1d;color:#fafaf7;border-bottom-right-radius:5px;transform:translateY(8px);opacity:0;transition:opacity .4s 1.2s,transform .5s 1.2s}
+.slide.is-on .chat p{opacity:1;transform:none}
+@media(max-width:600px){.bcard{top:13%;width:62%;margin-left:-31%;aspect-ratio:4/4.1}.chat{width:74%;right:5%;bottom:11%}.chat p{padding:8px 12px}}
+@media(prefers-reduced-motion:reduce){.glow,.glow span{animation:none}.slide,.chat p{transition:opacity .4s}.slide,.slide.is-out,.chat p{transform:none}}
+
+.ribbon{background:var(--ink);color:#fafaf7;overflow:hidden;padding-block:20px}
+.track{display:flex;width:max-content;animation:mq 36s linear infinite}
+.track span{font:400 clamp(24px,2.7vw,39px)/1.1 "Hanken Grotesk",sans-serif;letter-spacing:-.025em;white-space:nowrap;padding-right:30px}
+.track i{font:400 clamp(24px,2.7vw,39px)/1.1 "Hanken Grotesk",sans-serif;letter-spacing:-.025em;font-style:normal;padding-right:30px;color:#9d9d96}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+.results{background:var(--g);color:#fff}
+.results .kicker{color:#c8f0d6}
+.results h2 em{color:#fff}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:40px}
+.big{border-radius:28px;padding:clamp(26px,3vw,42px);min-height:300px;display:flex;flex-direction:column;justify-content:space-between;background:#ffffff14;border:1.5px solid #ffffff55}
+.big.in{background:#fff;color:var(--ink)}
+.big h3{font-size:clamp(32px,4vw,54px);line-height:1;letter-spacing:-.03em;font-weight:400}
+.big p{margin:16px 0 0;font-size:17px;color:#e3f6ea}
+.big.in p{color:var(--soft)}
+.sym{font:italic 400 64px/1 "Instrument Serif",serif;align-self:flex-end}
+.results .foot{margin-top:28px;font-size:18px;color:#e3f6ea}
+
+.svcs{margin-top:40px;border-top:1.5px solid var(--ink)}
+.svc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) auto;gap:clamp(16px,3vw,40px);align-items:start;padding:30px 4px;border-bottom:1px solid var(--line);transition:padding .3s}
+.svc h3{font-size:clamp(28px,3.2vw,46px);font-weight:400;letter-spacing:-.03em;line-height:1}
+.svc ul{margin:0;padding-left:18px;color:var(--soft);font-size:16px}
+.svc li{margin-bottom:4px}
+.svc .d{font-weight:500;margin-bottom:8px;font-size:18px}
+.svc .for{font-size:13px;font-weight:700;border:1.5px solid var(--ink);border-radius:999px;padding:6px 12px;white-space:nowrap}
+.svc:hover{padding-left:16px}
+.note{font-size:14px;color:var(--soft);margin-top:18px}
+
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:40px}
+.step{background:var(--card);border-radius:24px;padding:28px;min-height:250px;display:flex;flex-direction:column;border:1px solid var(--line)}
+.step h3{font-size:clamp(30px,2.7vw,39px);font-weight:400;letter-spacing:-.025em;line-height:1.1}
+.step em{font-size:22px;color:var(--soft);display:block;margin-bottom:6px}
+.step p{color:var(--soft);font-size:16px;margin:auto 0 0}
+
+.port{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:36px}
+.slot{aspect-ratio:4/5;border-radius:24px;padding:26px;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden;background:var(--ink);color:#fafaf7}
+.slot::before{content:"";position:absolute;width:58%;aspect-ratio:1;border-radius:50%;border:1.5px solid #fafaf766;top:12%;right:-10%;transition:transform .8s}
+.slot:nth-child(2)::before{border-radius:22px;transform:rotate(14deg);left:-8%;right:auto}
+.slot:nth-child(3)::before{border-radius:50% 50% 0 50%;top:8%;right:16%}
+.slot:hover::before{transform:scale(1.12) rotate(24deg)}
+.slot h3{position:relative;font-size:clamp(26px,2.4vw,34px);font-weight:400;letter-spacing:-.025em;line-height:1.1}
+.slot small{position:relative;color:#a9a9a2;font-size:14px;margin-top:6px}
+
+.team{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:36px}
+.person{display:flex;gap:20px;align-items:flex-start;border:1px solid var(--line);border-radius:24px;padding:26px;background:var(--card)}
+.av{flex:none;width:84px;height:84px;border-radius:50%;background:var(--ink);color:#fafaf7;display:grid;place-items:center;font:400 44px "Hanken Grotesk",sans-serif;letter-spacing:-.03em}
+.person h3{margin-bottom:8px}
+.person p{font-size:16px;color:var(--soft);margin:0}
+
+.contact{background:var(--ink);color:#fafaf7}
+.contact .kicker,.contact .ways p{color:#bdbdb6}
+.contact .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,5vw,72px)}
+.ways h2{margin-bottom:22px}
+.ways b{color:#fafaf7}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px}
+label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:14px}
+input,select,textarea{font:inherit;font-size:16px;padding:12px 2px;border:0;border-bottom:1.5px solid #fafaf799;background:transparent;color:#fafaf7;min-height:48px;border-radius:0}
+select{appearance:none;background:linear-gradient(45deg,transparent 50%,#fafaf7 50%) right 10px center/8px 8px no-repeat,linear-gradient(-45deg,transparent 50%,#fafaf7 50%) right 4px center/8px 8px no-repeat;padding-right:28px}
+select option{color:var(--ink);background:#fff}
+input::placeholder{color:#8d8d86}
+.full{grid-column:1/-1}
+#msg{font-weight:700;min-height:1.6em;margin:0;color:#fafaf7}
+
+.auditcta{background:#bffe00;transition:background-color 750ms cubic-bezier(0,.25,.53,1.01)}
+.auditcta:hover,.auditcta:focus-within{background:#99cb00}
+.auditcta__btn{display:block;width:100%;border:0;background:none;color:#000;cursor:pointer;text-align:left;font:400 clamp(34px,2.7vw,39px)/1.1 "Hanken Grotesk",system-ui,sans-serif;letter-spacing:-.025em;padding:64px max(5vw,16px)}
+.auditcta__btn:focus-visible{outline:3px solid #000;outline-offset:-10px}
+.auditcta__in{max-width:1280px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:24px}
+.auditcta__arrow{flex:none;position:relative;overflow:hidden;width:4.5rem;height:2rem;transition:width 750ms cubic-bezier(0,.25,.53,1.01)}
+.auditcta__arrow svg{position:absolute;right:0;top:0;width:4.5rem;height:2rem}
+.auditcta:hover .auditcta__arrow,.auditcta:focus-within .auditcta__arrow{width:2rem}
+@media(max-width:600px){.auditcta__btn{padding-block:48px;font-size:clamp(24px,7.6vw,34px)}}
+@media(prefers-reduced-motion:reduce){.auditcta,.auditcta__arrow{transition:none}}
+/* Arrow cursor (Wolff Olins style): a flat arrow with cut ends, shown only over the visual blocks, normal cursor elsewhere. Ink over light panels and the lime audit band, lime over dark ones. The blending dot hides there so the two don't stack. */
+@media(hover:hover) and (pointer:fine){
+.board,.big.in,.auditcta,.auditcta .auditcta__btn{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M0 0H25L31 6H10.2L40 35.8L35.8 40L6 10.2V31L0 25Z' fill='%230e0e0e'/%3E%3C/svg%3E") 1 1,auto}
+.big:not(.in),.port .slot{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M0 0H25L31 6H10.2L40 35.8L35.8 40L6 10.2V31L0 25Z' fill='%23bffe00'/%3E%3C/svg%3E") 1 1,auto}
+body:has(.board:hover,.big:hover,.port .slot:hover,.auditcta:hover) .cursor{opacity:0}
+}
+.cursor{position:fixed;left:0;top:0;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#fff;mix-blend-mode:difference;pointer-events:none;z-index:9999;opacity:0;transition:opacity .3s,width .35s cubic-bezier(.2,.8,.2,1),height .35s cubic-bezier(.2,.8,.2,1),margin .35s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.cursor.on{opacity:1}
+.cursor.cursor--grow{width:56px;height:56px;margin:-28px 0 0 -28px}
+@media(hover:none),(pointer:coarse){.cursor{display:none}}
+/* Curtain scroll, modelled on Landor: each panel lifts off like a curtain, with rounded bottom corners and a deep soft shadow, revealing the next panel pinned underneath. Pure CSS: the next panel is pulled up under the current one (negative margin) and is sticky for exactly that distance (the spacer). */
+:root{--rv:100vh}
+.panel{position:relative;background:var(--bg);border-radius:0 0 28px 28px;overflow:clip;box-shadow:0 86px 86px rgba(0,0,0,.6)}
+.reveal{position:relative;margin-top:calc(-1 * var(--rv))}
+.reveal>.panel{position:sticky;top:0;min-height:100vh;min-height:100lvh}
+.rv-space{height:var(--rv)}
+.p1{z-index:5}.r2{z-index:4}.r3{z-index:3}.r4{z-index:2}
+.r2>.panel{background:var(--g);display:flex;flex-direction:column;justify-content:center}
+.p4{display:flex;flex-direction:column;background:var(--ink)}.p4>.contact{flex:1}
+.stretch{position:relative;z-index:1;margin-top:calc(-1 * var(--rv))}
+@media(prefers-reduced-motion:reduce){.reveal,.stretch{margin-top:0}.reveal>.panel{position:relative;min-height:0}.rv-space{display:none}}
+.stretch{height:340vh;background:var(--ink);color:#fafaf7;border-top:1px solid #2a2a28}
+.pin{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;padding:calc(74px + 22px) max(5vw,16px) clamp(14px,3vh,36px)}
+.meta{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:14px;color:#a9a9a2}
+.meta a{color:#fafaf7}
+#mark{display:block;width:max-content;margin:0 auto;font-family:"Roboto Flex",Archivo,sans-serif;letter-spacing:-.015em;line-height:.9;white-space:nowrap;transform-origin:50% 100%;user-select:none;font-variation-settings:'wdth' 118,'wght' 560,'XTRA' 468,'opsz' 144}
+@media(max-width:900px){.hgrid,.contact .wrap{grid-template-columns:minmax(0,1fr)}.board{max-width:560px;width:100%;justify-self:center}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.svc{grid-template-columns:minmax(0,1fr)}.svc .for{justify-self:start}.port{grid-template-columns:repeat(2,minmax(0,1fr))}.person{flex-direction:column;gap:16px}.port .slot:last-child:nth-child(odd){grid-column:1/-1;aspect-ratio:auto;min-height:260px}}
+@media(max-width:600px){nav ul{display:none}.duo,.team,form,.steps{grid-template-columns:minmax(0,1fr)}.port{grid-template-columns:minmax(0,1fr)}.slot,.port .slot:last-child:nth-child(odd){aspect-ratio:16/11;min-height:0}.step{min-height:0}.person{flex-direction:column}.big{min-height:230px}.stretch{height:300vh}}
+@media(prefers-reduced-motion:reduce){.track{animation:none}.stretch{height:auto}.pin{position:static;height:auto;gap:40px;padding-bottom:16px}}
+</style>
+</head>
+<body>
+<div class="draft">Draft website for Yaveins. Packages, pricing and portfolio are placeholders until the offer is final.</div>
+<nav><div class="wrap">
+<a class="logo" href="#top">Yaveins</a>
+<ul><li><a href="#services">Services</a></li><li><a href="#process">Process</a></li><li><a href="#work">Work</a></li><li><a href="#team">Team</a></li></ul>
+<a class="btn" href="#contact">Free audit</a>
+</div></nav>
+
+<div class="panel p1">
+<header class="band hero" id="top"><div class="wrap hgrid">
+<div>
+<p class="kicker">AI-driven brand building agency</p>
+<h1>Brands that bring customers <em>in,</em> and bring them <em>back.</em></h1>
+<p class="lead">We build your brand, run your marketing, and set up AI assistants that answer customers and take busywork off your team.</p>
+<div class="cta"><a class="btn" href="#contact">Book a free brand audit →</a><a class="btn ghost" href="#services">See what we do</a></div>
+</div>
+<div class="board" role="img" aria-label="Sample brands Yaveins could build: a café, a salon, a dental clinic and a real estate brand, each with an AI assistant replying to a customer">
+<div class="glow" aria-hidden="true"><span class="g1"></span><span class="g2"></span><span class="g3"></span><span class="g4"></span></div>
+<p class="board-kick" aria-hidden="true">Brands we could build for you</p>
+<div class="slides" aria-hidden="true">
+<div class="slide b-cafe is-on" data-ind="Café">
+<div class="bcard"><div class="bc-top"><span class="bc-mark">K</span><span class="bc-ind">Café</span></div>
+<div class="bc-name">Kesar Café</div><p class="bc-tag">Chai, toast and slow mornings.</p>
+<div class="bc-sw"><i></i><i></i><i></i></div></div>
+<div class="chat"><p class="q">Table for four at 8 tonight?</p><p class="r">Booked. Window seat, 8 pm. See you!</p></div></div>
+<div class="slide b-salon" data-ind="Salon">
+<div class="bcard"><div class="bc-top"><span class="bc-mark">G</span><span class="bc-ind">Salon</span></div>
+<div class="bc-name">Glow &amp; Co.</div><p class="bc-tag">Your Saturday, sorted.</p>
+<div class="bc-sw"><i></i><i></i><i></i></div></div>
+<div class="chat"><p class="q">Is Saturday free?</p><p class="r">Yes, 11 am or 4 pm. Shall I hold one?</p></div></div>
+<div class="slide b-clinic" data-ind="Dental clinic">
+<div class="bcard"><div class="bc-top"><span class="bc-mark">N</span><span class="bc-ind">Dental clinic</span></div>
+<div class="bc-name">Nova Dental</div><p class="bc-tag">Smiles, on time.</p>
+<div class="bc-sw"><i></i><i></i><i></i></div></div>
+<div class="chat"><p class="q">Can I move my cleaning?</p><p class="r">Sure. Thursday 5 pm works?</p></div></div>
+<div class="slide b-homes" data-ind="Real estate">
+<div class="bcard"><div class="bc-top"><span class="bc-mark">A</span><span class="bc-ind">Real estate</span></div>
+<div class="bc-name">Aangan Homes</div><p class="bc-tag">Find the one you come home to.</p>
+<div class="bc-sw"><i></i><i></i><i></i></div></div>
+<div class="chat"><p class="q">Any 3BHK near Sector 62?</p><p class="r">Two new listings today. Want photos?</p></div></div>
+</div>
+<div class="board-foot" aria-hidden="true"><span class="bf-n">01 / 04</span><span class="bf-ind">Café</span></div>
+</div>
+</div></header>
+
+<div class="ribbon" aria-hidden="true"><div class="track" id="track"></div></div>
+</div>
+
+<div class="reveal r2"><div class="panel">
+<section class="band results"><div class="wrap">
+<p class="kicker">What we're for</p>
+<h2>Two results. <em>That's the job.</em></h2>
+<div class="duo">
+<div class="big"><div><h3>New customers</h3><p>A brand people notice, content that earns attention, and campaigns that turn followers into enquiries.</p></div><span class="sym" aria-hidden="true">↗</span></div>
+<div class="big in"><div><h3>Customers who come back</h3><p>AI assistants and follow-up systems that remember every customer and reach them at the right time, with their consent.</p></div><span class="sym" aria-hidden="true">↻</span></div>
+</div>
+<p class="foot">Everything we build serves one of the two. Every engagement begins with a free audit of where your brand stands today.</p>
+</div></section>
+</div><div class="rv-space"></div></div>
+
+<div class="reveal r3"><div class="panel">
+<section class="band" id="services"><div class="wrap">
+<p class="kicker">Services</p>
+<h2>What we <em>build</em></h2>
+<div class="svcs" id="svcs"></div>
+<p class="note">Draft packages. Final scope and pricing are shared after the audit call.</p>
+</div></section>
+
+<section class="band" id="process" style="padding-top:0"><div class="wrap">
+<p class="kicker">Process</p>
+<h2>From first call to <em>first results</em></h2>
+<div class="steps" id="steps"></div>
+</div></section>
+
+<section class="band" id="work" style="padding-top:0"><div class="wrap">
+<p class="kicker">Work</p>
+<h2>Selected <em>work</em></h2>
+<p style="color:var(--soft);margin-top:18px">Our first case studies are being prepared. Book an audit to see sample concepts made for your business.</p>
+<div class="port">
+<div class="slot"><h3>Brand identity</h3><small>Case study coming soon</small></div>
+<div class="slot"><h3>Content and social</h3><small>Case study coming soon</small></div>
+<div class="slot"><h3>AI assistant</h3><small>Case study coming soon</small></div>
+</div>
+</div></section>
+
+<section class="band" id="team" style="padding-top:0"><div class="wrap">
+<p class="kicker">Team</p>
+<h2>Who you'll <em>work with</em></h2>
+<div class="team">
+<div class="person"><div class="av">A</div><div><h3>Avi</h3><p>Co-founder. Builds AI products and automation, and documents his founder journey on YouTube. Leads strategy, AI assistants, websites and systems.</p></div></div>
+<div class="person"><div class="av">Y</div><div><h3>Yash</h3><p>Co-founder. Short bio to add: background, strengths and what he leads at Yaveins.</p></div></div>
+</div>
+</div></section>
+</div><div class="rv-space"></div></div>
+
+<div class="reveal r4"><div class="panel p4">
+<section class="band contact" id="contact"><div class="wrap">
+<div class="ways">
+<p class="kicker">Contact</p>
+<h2>Get a free <em>brand audit</em></h2>
+<p>Tell us about your business. We'll review your Instagram, Google presence and how you follow up with customers, and send back three things to fix first.</p>
+<p><b>Email:</b> hello@ your domain (to add)</p>
+<p><b>WhatsApp:</b> number to add</p>
+<p><b>Based in:</b> Noida, working with businesses across India</p>
+</div>
+<form id="f" novalidate>
+<label>Your name<input id="nm" name="nm" autocomplete="name" required></label>
+<label>Business name<input id="biz" name="biz" autocomplete="organization"></label>
+<label>Your industry
+<select id="kind" name="kind"><option>Clinic or healthcare</option><option>Beauty, makeup or salon</option><option>Real estate</option><option>Restaurant or cafe</option><option>Retail or D2C brand</option><option>Something else</option></select></label>
+<label>Instagram handle<input id="ig" name="ig" placeholder="@yourhandle"></label>
+<label class="full">Phone or WhatsApp<input id="ph" name="ph" type="tel" autocomplete="tel"></label>
+<label class="full">What would you like help with?<textarea id="need" name="need" rows="3"></textarea></label>
+<p class="full" id="msg" aria-live="polite"></p>
+</form>
+</div></section>
+
+<div class="auditcta"><button class="auditcta__btn" type="submit" form="f"><span class="auditcta__in">
+<span class="auditcta__text">Request my audit</span>
+<span class="auditcta__arrow" aria-hidden="true"><svg viewBox="0 0 72 32" fill="none"><path d="M0 16H68M53 2l15 14-15 14" stroke="currentColor" stroke-width="3"/></svg></span>
+</span></button></div>
+</div><div class="rv-space"></div></div>
+
+<section class="stretch" id="end"><div class="pin">
+<div class="meta"><span>© 2026 Yaveins · Noida</span><a href="#top">Back to top ↑</a><span>Draft site for review</span></div>
+<div id="mark" aria-label="Yaveins">Yaveins</div>
+</div></section>
+
+<script>
+{
+const svcs=[
+{t:"Brand building",d:"Who you are, made clear.",i:["Logo, colours and type","Voice and positioning","Post and story templates"],f:"Brings new customers"},
+{t:"Content and social",d:"Posts and stories every week.",i:["Monthly content calendar","Reels, carousels and stories","Captions and posting"],f:"Brings new customers"},
+{t:"Marketing and offers",d:"Campaigns that fill your calendar.",i:["Seasonal and festive campaigns","Ads and launch pushes","Google Business Profile upkeep"],f:"Brings new customers"},
+{t:"Customer AI assistant",d:"Answers while you work.",i:["WhatsApp and website chat that replies to enquiries","Books, reminds and follows up","Personal offers for customers who opted in"],f:"Brings customers back"},
+{t:"Internal AI tools",d:"Less busywork for your team.",i:["Lead and enquiry tracking","Automatic reminders and reports","A team assistant trained on your business"],f:"Frees your time"}];
+document.getElementById('svcs').innerHTML=svcs.map(s=>`<div class="svc"><h3>${s.t}</h3><div><p class="d">${s.d}</p><ul>${s.i.map(x=>`<li>${x}</li>`).join('')}</ul></div><span class="for">${s.f}</span></div>`).join('');
+const steps=[["Audit","listen","We review your brand, Instagram, Google profile and how you follow up today, free."],["Strategy","decide","We agree your audience, voice, look and a 30-day plan."],["Build","make","We create content and set up your assistants. You approve before anything goes live."],["Grow","repeat","We post, track enquiries and repeat visits, and adjust every month."]];
+document.getElementById('steps').innerHTML=steps.map(s=>`<div class="step"><em>${s[1]}</em><h3>${s[0]}</h3><p>${s[2]}</p></div>`).join('');
+const words=["Brand identity","Instagram and content","Campaigns","AI chat assistants","Internal automation","Websites"];
+const run=words.map(w=>`<span>${w}</span><i>and</i>`).join('');
+document.getElementById('track').innerHTML=run+run;
+
+/* Hero panel: cycle sample brands like a rotating showcase. Pauses on hover and when the tab is hidden. */
+{
+const board=document.querySelector('.board'),sl=[...board.querySelectorAll('.slide')],n=board.querySelector('.bf-n'),ind=board.querySelector('.bf-ind');
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,DELAY=calm?5200:3600;
+let i=0,timer=0,hold=false;
+const go=()=>{const prev=sl[i];i=(i+1)%sl.length;prev.classList.remove('is-on');prev.classList.add('is-out');setTimeout(()=>prev.classList.remove('is-out'),900);
+sl[i].classList.add('is-on');n.textContent=`0${i+1} / 0${sl.length}`;ind.textContent=sl[i].dataset.ind;loop()};
+const loop=()=>{clearTimeout(timer);if(!hold&&!document.hidden)timer=setTimeout(go,DELAY)};
+board.addEventListener('mouseenter',()=>{hold=true;clearTimeout(timer)});
+board.addEventListener('mouseleave',()=>{hold=false;loop()});
+document.addEventListener('visibilitychange',loop);
+loop();
+}
+/* Top bar: switch to the glass pill as soon as the page scrolls. */
+{const nav=document.querySelector('nav');let on=null;const set=()=>{const v=scrollY>8;if(v!==on){on=v;nav.classList.toggle('is-glass',v)}};addEventListener('scroll',set,{passive:true});set();}
+/* In-page links: account for the curtain panels, which sit pinned for one screen of scroll. Land after the curtain above has fully lifted, with the target just below the nav. */
+{const rv=()=>parseFloat(getComputedStyle(document.querySelector('.reveal')||document.body).marginTop)||0;
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const id=a.getAttribute('href').slice(1);const el=id&&document.getElementById(id);const wrap=el&&el.closest('.reveal');if(!wrap)return;
+const d=-rv();if(d<=0)return;e.preventDefault();const panel=wrap.firstElementChild;const off=el.getBoundingClientRect().top-panel.getBoundingClientRect().top;const top=wrap.getBoundingClientRect().top+scrollY+d+Math.max(0,off-90);
+scrollTo({top,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});history.pushState(null,'','#'+id)});}
+const f=document.getElementById('f'),m=document.getElementById('msg');
+f.addEventListener('submit',e=>{e.preventDefault();if(!document.getElementById('nm').value.trim()){m.textContent='Please add your name.';return}m.textContent='Thanks. This draft form is not connected yet, so nothing was sent.';});
+
+const mark=document.getElementById('mark'),end=document.getElementById('end'),pin=end.firstElementChild,meta=pin.firstElementChild;
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let base=1,maxS=1,cur=1,vel=0,goal=1,live=false,last=0,fs0=100,avail=1,table=[];
+/* Height comes from a bigger font size; the width axis narrows the letters so the word still fits. Strokes stay even, no bitmap stretch. */
+/* One "narrowness" control t (0 = natural, 1 = narrowest): first the width axis, then the counters (XTRA); weight eases off so strokes stay even as letters grow. */
+const TS=[0,.1,.2,.3,.4,.5,.6,.7,.8,.9,1];
+const setT=t=>{const wd=118-93*Math.min(1,t/.6),xt=468-145*Math.max(0,(t-.6)/.4),wg=560-260*t;mark.style.fontVariationSettings=`'wdth' ${wd.toFixed(2)},'XTRA' ${xt.toFixed(1)},'wght' ${wg.toFixed(1)},'opsz' 144`};
+const fit=()=>{mark.style.transform='none';mark.style.fontSize='100px';
+table=TS.map(t=>{setT(t);return [t,mark.offsetWidth]});
+avail=pin.clientWidth-parseFloat(getComputedStyle(pin).paddingLeft)*2;
+fs0=100*avail/table[0][1];setT(0);mark.style.fontSize=fs0+'px';base=mark.offsetHeight||1;
+const pcs=getComputedStyle(pin),room=pin.clientHeight-parseFloat(pcs.paddingTop)-parseFloat(pcs.paddingBottom)-meta.offsetHeight-28;maxS=Math.min(7,Math.max(1,room/base));
+if(still){mark.style.transform='none'}else{measure();paint()}};
+/* Scroll curve: stretch tall on the way in (0 to PEAK), hold briefly, then compact back to natural size by the end. */
+const PEAK=.55,HOLD=.68;
+const easeOut=t=>1-(1-t)**3,easeInOut=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2;
+const measure=()=>{const r=end.getBoundingClientRect(),off=Math.max(0,-parseFloat(getComputedStyle(end).marginTop)||0),span=end.offsetHeight-innerHeight-off;/* off: scroll spent while the contact panel lifts off the footer */const p=span>0?Math.min(1,Math.max(0,(-r.top-off)/span)):1;
+/* Starts at natural size (the curtain reveals the whole footer at once), grows tall, then compacts back. */goal=p<PEAK?1+(maxS-1)*easeOut(p/PEAK):p<HOLD?maxS:maxS+(1-maxS)*easeInOut((p-HOLD)/(1-HOLD))};
+const paint=()=>{const k=Math.max(.02,cur);
+if(k<=1){setT(0);mark.style.fontSize=fs0+'px';mark.style.transform=`scaleY(${k.toFixed(4)})`;return}
+const need=avail*100/(fs0*k),L=table.length-1;/* word width per 100px of font size that still fits */
+let t=1,fs=fs0*k,sy=1;
+if(need<=table[L][1]){fs=avail*100/table[L][1];sy=fs0*k/fs}
+else{for(let i=1;i<=L;i++){const[t1,a1]=table[i-1],[t2,a2]=table[i];if(need>=a2){t=t1+(t2-t1)*(a1-need)/(a1-a2);break}}}
+setT(t);mark.style.fontSize=fs.toFixed(2)+'px';mark.style.transform=sy>1.001?`scaleY(${sy.toFixed(4)})`:'none'};
+/* Damped spring, frame-rate independent: smooth follow with a soft settle when it compacts. */
+const K=170,D=24;
+const tick=t=>{const dt=Math.min(.032,last?(t-last)/1000:.016);last=t;vel+=((goal-cur)*K-vel*D)*dt;cur+=vel*dt;paint();
+if(Math.abs(goal-cur)>.001||Math.abs(vel)>.01)requestAnimationFrame(tick);else{cur=goal;vel=0;paint();live=false;last=0}};
+const onScroll=()=>{measure();if(!live){live=true;requestAnimationFrame(tick)}};
+let lastW=0;
+const ro=new ResizeObserver(()=>{if(innerWidth!==lastW){lastW=innerWidth;fit()}});ro.observe(document.body);
+document.fonts?.ready.then(fit);
+if(!still){addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',fit)}
+fit();
+}
+</script>
+<div class="cursor" aria-hidden="true"></div>
+<script>
+/* Cursor dot: a white circle with mix-blend-mode:difference, so it shows white on black, purple on lime, near-black on light sections. */
+{
+const dot=document.querySelector('.cursor');
+if(matchMedia('(hover:hover) and (pointer:fine)').matches){
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let x=-100,y=-100,cx=-100,cy=-100,run=false,last=0;
+const draw=()=>{dot.style.transform=`translate3d(${cx}px,${cy}px,0)`};
+const tick=t=>{const dt=Math.min(.05,last?(t-last)/1000:.016);last=t;const a=1-Math.exp(-dt*18);cx+=(x-cx)*a;cy+=(y-cy)*a;draw();
+if(Math.abs(x-cx)>.1||Math.abs(y-cy)>.1)requestAnimationFrame(tick);else{cx=x;cy=y;draw();run=false;last=0}};
+addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;x=e.clientX;y=e.clientY;
+if(!dot.classList.contains('on')){cx=x;cy=y;dot.classList.add('on')}
+if(still){cx=x;cy=y;draw()}else if(!run){run=true;requestAnimationFrame(tick)}},{passive:true});
+document.addEventListener('pointerover',e=>{dot.classList.toggle('cursor--grow',!!e.target.closest('a,button,label,input,select,textarea'))});
+document.documentElement.addEventListener('mouseleave',()=>dot.classList.remove('on'));
+}
+}
+</script>
+</body>
+</html>
