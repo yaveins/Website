@@ -15,3 +15,6 @@
 
 # Internal business documents (kept local, not published)
 docs/
+
+# Form entries captured by the local preview server
+tools/local-submissions.jsonl
